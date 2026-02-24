@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern To-Do App</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
+</head>
+
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 dark:from-gray-900 dark:via-gray-800 dark:to-black transition-colors duration-500">
+
+  <div class="w-full max-w-md p-6 bg-white/20 dark:bg-gray-800/70 rounded-2xl backdrop-blur-md shadow-2xl text-white transition-colors duration-500">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl md:text-3xl font-bold">My TO-DO-LIST</h1>
+      <!-- Toggle Dark Mode -->
+      <button id="themeToggle" class="px-3 py-1 bg-white/30 dark:bg-gray-700 rounded">🌙 / ☀️</button>
+    </div>
+
+    <!-- Input -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-5">
+      <input id="taskInput" type="text" placeholder="Tambahkan tugas..."
+            class="flex-1 px-4 py-2 rounded-lg bg-white/30 dark:bg-gray-700 placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white transition-colors duration-300">
+      <button onclick="addTask()"
+        class="bg-white dark:bg-gray-200 text-purple-600 font-semibold px-4 py-2 rounded-lg hover:scale-105 transition">Tambah</button>
+    </div>
+
+    <!-- List -->
+    <ul id="taskList" class="space-y-3"></ul>
+
+  </div>
+
+<script>
+  // ======= Dark / Light Mode Toggle =======
+  const toggleBtn = document.getElementById("themeToggle");
+  toggleBtn.addEventListener("click", () => {
+    document.documentElement.classList.toggle("dark");
+    localStorage.setItem("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+  });
+
+  if(localStorage.getItem("theme") === "dark") {
+    document.documentElement.classList.add("dark");
+  }
+
+  // ======= To-Do List =======
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+    tasks.forEach((task, index) => {
+      const li = document.createElement("li");
+      li.className = "flex justify-between items-center bg-white/30 dark:bg-gray-700 px-3 py-2 rounded transition hover:scale-[1.02]";
+      li.innerHTML = `
+        <span class="${task.completed ? 'line-through opacity-60' : ''}">${task.text}</span>
+        <button onclick="deleteTask(${index})" class="text-red-400 hover:text-red-600 transition text-sm">Hapus</button>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+    if(text === "") return;
+    tasks.push({ text: text, completed: false });
+    saveTasks();
+    renderTasks();
+    input.value = "";
+  }
+
+  function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+  }
+
+  renderTasks();
+</script>
+
+</body>
+</html>
